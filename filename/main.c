@@ -30,9 +30,12 @@ int main(void) {
     char *test_name = "boot.log";
     char *test_name31 = "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA";
     char *test_name32 = "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA";
+    char *test_name_spaces = "da budi da bu dai";
+    char *empty_name = "";
     char buffer9[9];
     char buffer8[8];
     char buffer32[32] = "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB";
+    char buffer32_orig[32] = "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB";
 
     status = CopyFilename(test_name, buffer9, sizeof(buffer9));
     if (!status) {
@@ -50,34 +53,65 @@ int main(void) {
 
     status = CopyFilename(test_name32, buffer32, sizeof(buffer32));
     if (!status) {
-        printf("Success copy %s (%zu + EOF) to buffer32\n",
+        printf("Success copy %s (%zu + null terminator) to buffer32\n",
                             test_name32, strlen(test_name32));
     } else {
-        printf("Failed copy %s (%zu + EOF) to buffer32\n",
+        printf("Failed copy %s (%zu + null terminator) to buffer32\n",
                             test_name32, strlen(test_name32));
     }
 
-    printf("buffer32 is: ");
-    for (size_t i = 0; i < sizeof(buffer32); i++) {
-        printf("%c", buffer32[i]);
+    if (!memcmp(buffer32, buffer32_orig, sizeof(buffer32))) {
+        printf("buffer32 hasnt changed\n");
+    } else {
+        printf("buffer32 has changed\n");
     }
-    printf("\n");
 
     status = CopyFilename(test_name31, buffer32, sizeof(buffer32));
     if (!status) {
-        printf("Success copy %s (%zu + EOF) to buffer32\n",
+        printf("Success copy %s (%zu + null terminator) to buffer32\n",
                             test_name31, strlen(test_name31));
     } else {
-        printf("Failed copy %s (%zu + EOF) to buffer32\n",
+        printf("Failed copy %s (%zu + null terminator) to buffer32\n",
                             test_name31, strlen(test_name31));
     }
 
-    printf("buffer32 is: ");
-    for (size_t i = 0; i < sizeof(buffer32); i++) {
-        printf("%c", buffer32[i]);
+    if (!memcmp(buffer32, buffer32_orig, sizeof(buffer32))) {
+        printf("buffer32 hasnt changed\n");
+    } else {
+        printf("buffer32 has changed\n");
     }
-    printf("\n");
 
+    status = CopyFilename(test_name_spaces, buffer32, sizeof(buffer32));
+    if (!status) {
+        printf("Success copy %s (%zu + null terminator) to buffer32\n",
+                            test_name_spaces, strlen(test_name_spaces));
+    } else {
+        printf("Failed copy %s (%zu + null terminator) to buffer32\n",
+                            test_name_spaces, strlen(test_name_spaces));
+    }
+
+    status = CopyFilename(empty_name, buffer32, sizeof(buffer32));
+    if (!status) {
+        printf("Success copy \"%s\" (empty string) to buffer32\n",
+                            empty_name);
+    } else {
+        printf("Failed copy \"%s\" (empty string) to buffer32\n",
+                            empty_name);
+    }
+
+    status = CopyFilename(test_name, buffer9, 0);
+    if (!status) {
+        printf("Success copy with size = 0\n");
+    } else {
+        printf("Failed copy with size = 0\n");
+    }
+
+    status = CopyFilename(test_name, buffer9, 1);
+    if (!status) {
+        printf("Success copy with size = 1\n");
+    } else {
+        printf("Failed copy with size = 1\n");
+    }
 
     return 0;
 }
