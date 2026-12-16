@@ -50,6 +50,13 @@ void testFindFrameStart (
     for (size_t i = 0; i < targetSize; i++) {
         printf("%02X ", *(target + i));
     }
+
+    printf("\nExpect ");
+    if (expectNull) {
+        printf("null");
+    } else {
+        printf("offset = %zu", expectedOffset);
+    }
     
     ptr = findFrameStart(dump, availSize, target, targetSize);
 
@@ -60,18 +67,23 @@ void testFindFrameStart (
             printf("\nTest failed:");
         }
 
-        printf("\nFunction returned NULL\n\n");
+        printf(" function returned NULL\n\n");
         return;
+    } else {
+        if (expectNull) {
+            printf("\nTest failed: ");
+            printf("offset = %zu (expected NULL)\n\n", ptr - dump);
+        }
     }
     
     offset = ptr - dump;
 
     if (offset != expectedOffset) {
-        printf("\nTest failed:\n");
+        printf("\nTest failed:");
     } else {
-        printf("\nTest passed:\n");
+        printf("\nTest passed:");
     }
-    printf("Offset = %zu\n\n", offset);
+    printf(" offset = %zu\n\n", offset);
 }
 
 int main(void) {
@@ -120,6 +132,26 @@ int main(void) {
         (uint8_t[]){0x55, 0xAA},
         2,
         2,
+        (uint8_t[]){0xAA, 0x55},
+        2,
+        0,
+        true
+    );
+
+    testFindFrameStart (
+        (uint8_t[]){0xAA, 0x55},
+        2,
+        0,
+        (uint8_t[]){0xAA, 0x55},
+        2,
+        0,
+        true
+    );
+
+    testFindFrameStart (
+        (uint8_t[]){0xAA, 0x55},
+        2,
+        1,
         (uint8_t[]){0xAA, 0x55},
         2,
         0,
