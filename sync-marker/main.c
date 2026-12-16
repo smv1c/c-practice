@@ -73,6 +73,7 @@ void testFindFrameStart (
         if (expectNull) {
             printf("\nTest failed: ");
             printf("offset = %zu (expected NULL)\n\n", ptr - dump);
+            return;
         }
     }
     
