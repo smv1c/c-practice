@@ -1,21 +1,18 @@
 #include <stdio.h>
 #include <inttypes.h>
 #include <string.h>
+#include <stdbool.h>
 
-#define FIRST_BYTE  0xAA
-#define SECOND_BYTE 0x55
-
-// 00 AA AA 55 10
-
-uint8_t *findFrameStart (
-    uint8_t     *dump,
-    size_t      availSize,
-    uint8_t     *target,
-    size_t      targetSize
+const uint8_t *findFrameStart (
+    const uint8_t   *dump,
+    size_t          availSize,
+    const uint8_t   *target,
+    size_t          targetSize
     )
 {
 
     if (dump == NULL || target == NULL ||
+        availSize == 0 || targetSize == 0 ||
         availSize < targetSize) {
         return NULL;
     }
@@ -35,10 +32,11 @@ void testFindFrameStart (
     size_t      availSize,
     uint8_t     *target,
     size_t      targetSize,
-    size_t    expected_offset
+    size_t      expectedOffset,
+    bool        expectNull        
     )
 {
-    uint8_t *ptr = NULL;
+    const uint8_t *ptr = NULL;
     size_t offset = 0;
 
     printf("Dump:\n");
@@ -54,19 +52,26 @@ void testFindFrameStart (
     }
     
     ptr = findFrameStart(dump, availSize, target, targetSize);
-    if (ptr != NULL) {
-        offset = ptr - dump;
-    } else {
-        printf("\nFunction returned NULL!\n\n");
+
+    if (ptr == NULL) {
+        if (expectNull) {
+            printf("\nTest passed:");
+        } else {
+            printf("\nTest failed:");
+        }
+
+        printf("\nFunction returned NULL\n\n");
         return;
     }
     
-    if (offset != expected_offset) {
+    offset = ptr - dump;
+
+    if (offset != expectedOffset) {
         printf("\nTest failed:\n");
     } else {
         printf("\nTest passed:\n");
     }
-    printf("offset = %zu\n\n", offset);
+    printf("Offset = %zu\n\n", offset);
 }
 
 int main(void) {
@@ -77,7 +82,8 @@ int main(void) {
         5,
         (uint8_t[]){0x10},
         1,
-        4
+        4,
+        false
     );
 
     testFindFrameStart (
@@ -86,7 +92,8 @@ int main(void) {
         5,
         (uint8_t[]){0xAA, 0x55},
         2,
-        2
+        2,
+        false
     );
 
     testFindFrameStart (
@@ -95,7 +102,8 @@ int main(void) {
         5,
         (uint8_t[]){0xAA, 0x55, 0x10},
         3,
-        2
+        2,
+        false
     );
 
     testFindFrameStart (
@@ -104,7 +112,8 @@ int main(void) {
         4,
         (uint8_t[]){0xAA, 0x55},
         2,
-        0
+        0,
+        false
     );
 
     testFindFrameStart (
@@ -113,7 +122,8 @@ int main(void) {
         2,
         (uint8_t[]){0xAA, 0x55},
         2,
-        0
+        0,
+        true
     );
 
     return 0;
