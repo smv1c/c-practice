@@ -17,7 +17,7 @@ typedef struct {
     bool        error;
     uint8_t     channel;
     uint16_t    value;
-    uint8_t     measurment;
+    uint8_t     measurement;
 } sensorRecord;
 
 int fillRecordFromMsg (
@@ -30,16 +30,11 @@ int fillRecordFromMsg (
         return 1;
     }
 
-    if (buff[ERR_CH_INDEX] & ERR_MASK) {
-        out->error = true;
-        out->channel = buff[ERR_CH_INDEX] & ~ERR_MASK;
-    } else {
-        out->channel = buff[ERR_CH_INDEX];
-        out->error   = false;
-    }
+    out->error = buff[ERR_CH_INDEX] & ERR_MASK;
+    out->channel = buff[ERR_CH_INDEX] & CH_MASK;
 
     out->value = (buff[VALUE_MSB_INDEX] << BYTE) | buff[VALUE_LSB_INDEX];
-    out->measurment = buff[MSRMNT_INDEX];
+    out->measurement = buff[MSRMNT_INDEX];
 
     return 0;
 }
@@ -80,7 +75,7 @@ void testFillRecordFromMsg (
         error += (record.error != expectedError);
         error += (record.channel != expectedChannel);
         error += (record.value != expectedValue);
-        error += (record.measurment != expectedMeasurment);
+        error += (record.measurement != expectedMeasurment);
 
         if (error) {
             printf("\nTest failed: %u fields doesnt match expectations", error);
@@ -89,8 +84,8 @@ void testFillRecordFromMsg (
         }
 
         printf("\nStruct:\n");
-        printf("\terror = %u\n\tchannel = %u\n\tvalue = %u\n\tmeasurment = %u\n\n",
-                record.error, record.channel, record.value, record.measurment);
+        printf("\terror = %u\n\tchannel = %u\n\tvalue = %u\n\tmeasurement = %u\n\n",
+                record.error, record.channel, record.value, record.measurement);
     } else {
         printf("Test passed: expected 1 status match returned\n\n");
     }
@@ -146,7 +141,7 @@ int main(void) {
     uint8_t msg[] = {0x00, 0x83, 0x34, 0x12, 0x09};
     testFillRecordFromMsg(
         &msg[1],
-        sizeof(msg),
+        sizeof(msg) - 1,
         0, true, 3, 4660, 9 
     );
 
