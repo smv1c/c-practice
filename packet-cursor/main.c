@@ -51,13 +51,9 @@ int getPacketFromJournal (
     return SUCCESS;
 }
 
-// todo: fix behavior with 03 10 20
-// write a test function from main
-int main(void) {
-    // uint8_t journal[]   = {0x02, 0xA0, 0xB1, 0x00, 0x01, 0xFF};
-    uint8_t journal[]   = {0x03, 0x10, 0x20};
+void testGetPacketFromJournal(uint8_t *journal, size_t journalSize) {
     uint8_t *cursor     = journal;
-    size_t  restSize    = sizeof(journal);
+    size_t  restSize    = journalSize;
     uint8_t *packet     = NULL;
     size_t  packetSize  = 0;
 
@@ -93,6 +89,13 @@ int main(void) {
             break;
     }
     printf("\n");
+}
+
+// todo: fix behavior with 03 10 20
+// write a test function from main
+int main(void) {
+    uint8_t testJournal[] = {0x03, 0x10, 0x20};
+    testGetPacketFromJournal(testJournal, sizeof(testJournal));
 
     return 0;
 }
