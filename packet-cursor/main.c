@@ -116,8 +116,6 @@ void testGetPacketFromJournal(uint8_t *journal, size_t journalSize) {
     printf("\n");
 }
 
-// todo: fix behavior with 03 10 20
-// write a test function from main
 int main(void) {
     uint8_t testJournal[]       = {0x03, 0x10, 0x20};
     uint8_t testJournal2[]      = {0x02, 0xA0, 0xB1, 0x00, 0x01, 0xFF};
