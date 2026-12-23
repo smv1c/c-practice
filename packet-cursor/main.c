@@ -58,8 +58,8 @@ void printCursorPacketInfo (
     size_t  packetSize
     )
 {
-    printf("cursor = %p (%02X), restSize = %zu, packet = %p, packetSize = %zu\n",
-            cursor, *cursor, restSize, packet, packetSize);
+    printf("cursor = %p, restSize = %zu, packet = %p, packetSize = %zu\n",
+            cursor, restSize, packet, packetSize);
         
     printf("packet: ");
     if (packet != NULL) {
