@@ -51,31 +51,28 @@ int getPacketFromJournal (
     return SUCCESS;
 }
 
-void testGetPacketFromJournal(uint8_t *journal, size_t journalSize) {
-    uint8_t *cursor     = journal;
-    size_t  restSize    = journalSize;
-    uint8_t *packet     = NULL;
-    size_t  packetSize  = 0;
-
-    int result = 0;
-
-    while (result == SUCCESS) {
-        printf("cursor = %p (%02X), restSize = %zu, packet = %p, packetSize = %zu\n",
+void printCursorPacketInfo (
+    uint8_t *cursor,
+    size_t  restSize,
+    uint8_t *packet,
+    size_t  packetSize
+    )
+{
+    printf("cursor = %p (%02X), restSize = %zu, packet = %p, packetSize = %zu\n",
             cursor, *cursor, restSize, packet, packetSize);
         
-        printf("packet: ");
-        if (packet != NULL) {
-            for (size_t i = 0; i < packetSize; i++) {
-                printf("%02X ", *(packet + i));
-            }
-        } else {
-            printf("empty");
+    printf("packet: ");
+    if (packet != NULL) {
+        for (size_t i = 0; i < packetSize; i++) {
+            printf("%02X ", *(packet + i));
         }
-        printf("\n");
-
-        result = getPacketFromJournal(&cursor, &restSize, &packet, &packetSize);
+    } else {
+        printf("empty");
     }
+    printf("\n");
+}
 
+void printResult(int result) {
     printf("result = ");
     switch (result) {
         case END_OF_JOURNAL:
@@ -87,15 +84,48 @@ void testGetPacketFromJournal(uint8_t *journal, size_t journalSize) {
         case INVALID_PARAMETER:
             printf("INVALID_PARAMETER");
             break;
+        case SUCCESS:
+            printf("SUCCESS");
+            break;
     }
+    printf("\n");
+}
+
+void testGetPacketFromJournal(uint8_t *journal, size_t journalSize) {
+    uint8_t *cursor     = journal;
+    size_t  restSize    = journalSize;
+    uint8_t *packet     = NULL;
+    size_t  packetSize  = 0;
+
+    int result = 0;
+
+    while (result == SUCCESS) {
+        printCursorPacketInfo(cursor, restSize, packet, packetSize);
+        result = getPacketFromJournal(&cursor, &restSize, &packet, &packetSize);
+        printResult(result);
+    }
+
+    printf("doing 1 recall:\n");
+    result = getPacketFromJournal(&cursor, &restSize, &packet, &packetSize);
+
+    if (result == SUCCESS) {
+        printCursorPacketInfo(cursor, restSize, packet, packetSize);
+    }
+
+    printResult(result);
     printf("\n");
 }
 
 // todo: fix behavior with 03 10 20
 // write a test function from main
 int main(void) {
-    uint8_t testJournal[] = {0x03, 0x10, 0x20};
+    uint8_t testJournal[]       = {0x03, 0x10, 0x20};
+    uint8_t testJournal2[]      = {0x02, 0xA0, 0xB1, 0x00, 0x01, 0xFF};
+    uint8_t testJournalEmpty[]  = {0x00};
+
     testGetPacketFromJournal(testJournal, sizeof(testJournal));
+    testGetPacketFromJournal(testJournal2, sizeof(testJournal2));
+    testGetPacketFromJournal(testJournalEmpty, sizeof(testJournalEmpty));
 
     return 0;
 }
