@@ -25,19 +25,20 @@ int makeSnapshot (
         return INVALID_PARAMETER;
     }
 
+    if (buffer == NULL) {
+        s->data = NULL;
+        s->len  = 0;
+        return SUCCESS;
+    }
+
     dataPtr = malloc(bufferSize);
     if (dataPtr == NULL) {
         return OUT_OF_MEMORY;
     }
 
-    if (buffer == NULL) {
-        s->data = NULL;
-        s->len  = 0;
-    } else {
-        memcpy(dataPtr, buffer, bufferSize);
-        s->data = dataPtr;
-        s->len  = bufferSize;
-    }
+    memcpy(dataPtr, buffer, bufferSize);
+    s->data = dataPtr;
+    s->len  = bufferSize;
     
     return SUCCESS;
 }
@@ -118,6 +119,15 @@ void printSnapshot (
     printf("data addr = %p\ndata length = %zu\n", s->data, s->len);
 }
 
+void localArrMakeSnapshot (
+    snapshot *s
+    )
+{
+    uint8_t buffer[] = {0x30, 0x00, 0xE1};
+
+    makeSnapshot(s, buffer, sizeof(buffer));
+}
+
 void testSnapshot (
     uint8_t *buffer,
     size_t  bufferSize
@@ -138,14 +148,16 @@ void testSnapshot (
     printf("make snapshot\n");
     printStatus(status);
     
-    memset(buffer, 0xFF, bufferSize);
+    if (buffer != NULL) {
+        memset(buffer, 0xFF, bufferSize);
 
-    printBuffer(buffer, bufferSize, "changed");
-    printf("\n");
+        printBuffer(buffer, bufferSize, "changed");
+        printf("\n");
 
-    printSnapshot(&s);
-    printBuffer(s.data, s.len, "snapshot");
-    printf("\n");
+        printSnapshot(&s);
+        printBuffer(s.data, s.len, "snapshot");
+        printf("\n");
+    }
 
     status = freeSnapshot(&s);
     printf("free snapshot\n");
@@ -171,6 +183,13 @@ int main (void) {
     printf("test 3\n");
     testSnapshot((uint8_t[]){0x30, 0xA5, 0x12, 0x43}, sizeof((uint8_t[]){0x30, 0xA5, 0x12, 0x43}));
     printf("------------\n");
+
+    printf("test with buffer from function\n");
+    snapshot s = {NULL, 0};
+    localArrMakeSnapshot(&s);
+    printSnapshot(&s);
+    printBuffer(s.data, s.len, "snapshot");
+    freeSnapshot(&s);
 
     return 0;
 }
