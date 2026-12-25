@@ -31,7 +31,7 @@ int bufferToDump (
         return SUCCESS;
     }
 
-    if ((d->size + bufferSize) > DUMP_SIZE_MAX) {
+    if (bufferSize > (DUMP_SIZE_MAX - d->size)) {
         return OUT_OF_DUMP_MEMORY;
     }
 
@@ -168,8 +168,8 @@ void overflowDumpTests (void) {
     printStatus(status, "bufferToDump");
     printDump(&d);
 
-    status = bufferToDump(&d, (uint8_t[]){0x00}, DUMP_SIZE_MAX);
-    printStatus(status, "bufferToDump (BUFFER MAX SIZE)");
+    status = bufferToDump(&d, (uint8_t[]){0x00}, SIZE_MAX);
+    printStatus(status, "bufferToDump (SIZE_MAX)");
     printDump(&d);
 
     status = bufferToDump(&d, buffer, sizeof(buffer));
