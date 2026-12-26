@@ -20,8 +20,7 @@
 #define ERROR_MARKER        "[ERROR] "
 
 int isErrorString (
-    const char *str,
-    uint64_t *stringNum
+    const char *str
     )
 {
     size_t strLen;
@@ -36,11 +35,6 @@ int isErrorString (
     }
 
     if (memcmp(str, ERROR_MARKER, strlen(ERROR_MARKER))) {
-        return BAD_STR;
-    }
-
-    if (strLen + NULL_S == STRING_MAX_LEN && memcmp(&str[strLen], "\n", 1)) {
-        *stringNum -= 1;
         return BAD_STR;
     }
 
@@ -73,29 +67,28 @@ int getErrorsFromLog (
 
     while (fgets(stringBuffer, STRING_MAX_LEN, file)) {
         stringNum++;
-        if(isErrorString(stringBuffer, &stringNum)) {
+        if(isErrorString(stringBuffer)) {
             continue;
         }
 
         errorsCount++;
-        printf("%zu: %s", stringNum, stringBuffer);
+        memset(stringBuffer + strcspn(stringBuffer, "\r\n"), 0x00, 1);
+        printf("%zu: %s\n", stringNum, stringBuffer);
     }
-
-    if (((strcspn(stringBuffer, "\n") == strlen(stringBuffer)) ||
-        (strcspn(stringBuffer, "\r\n") == strlen(stringBuffer))) && errorsCount) {
-        printf("\n");
-    }
-
-    printf("errors = %zu\n", errorsCount);
 
     if (ferror(file)) {
+        printf("read file error\n");
         readStatus = READ_FILE_ERROR;
     }
+
+    printf("errors = %" PRIu64 "\n", errorsCount);
+
     if (feof(file)) {
         readStatus = SUCCESS;
     }
 
     if (fclose(file)) {
+        printf("close file error\n");
         return CLOSE_FILE_ERROR;
     }
 
@@ -134,18 +127,6 @@ void printStatus (
     }
     printf("\n");
 }
-
-// void testIsErrorString (const char *str) {
-
-//     int status = isErrorString(str);
-//     if (str != NULL) {
-//         printf("isErrorString(\"%s\") ", str);
-//     } else {
-//         printf("isErrorString(NULL) ");
-//     }
-    
-//     printStatus(status);
-// }
 
 void testGetErrorsFromLog (const char *path) {
     int status = getErrorsFromLog(path);
