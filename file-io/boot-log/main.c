@@ -24,7 +24,7 @@ int isRecOkay (
     }
 
     for (size_t i = 0; i < strLen; i++) {
-        if (rec[i] == '\n' || rec[i] == '\r') {
+        if (rec[i] == '\n' || rec[i] == '\r' || (unsigned char) rec[i] > 127) {
             return BAD_REC;
         }
     }
@@ -48,7 +48,7 @@ int recToLog (
         return BAD_REC;
     }
 
-    fopen_s(&file, path, "a");
+    file = fopen(path, "a");
     if (file == NULL) {
         return OPEN_FILE_ERROR;
     }
@@ -122,7 +122,7 @@ void testRecToLog (
 }
 
 int main(void) {
-    testRecToLog("test_log.txt", "amogus");
+    testRecToLog("test_log.txt", "amogus\x80");
     testRecToLog("test_log.txt", "RAM 100%");
     testRecToLog("test_log.txt", "amo\ngus");
     testRecToLog("test_log.txt", "");
