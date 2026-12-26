@@ -81,7 +81,7 @@ int getErrorsFromLog (
         readStatus = READ_FILE_ERROR;
     }
 
-    printf("errors = %" PRIu64 "\n", errorsCount);
+    printf("errors=%" PRIu64 "\n", errorsCount);
 
     if (feof(file)) {
         readStatus = SUCCESS;
